@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Models\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,7 +43,36 @@ class ScheduleController extends Controller
     {
         Gate::authorize('view', $schedule);
 
-        $exercises = $schedule->exercises()->get()->map(fn (Exercise $exercise) => [
+        return Inertia::render('schedules/Show', [
+            'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
+            'exercises' => $this->presentScheduleExercises($schedule),
+        ]);
+    }
+
+    /**
+     * Show the schedule editor: attach/detach/reorder/configure exercises.
+     */
+    public function edit(Schedule $schedule): Response
+    {
+        Gate::authorize('update', $schedule);
+
+        $attachedIds = $schedule->exercises()->pluck('exercises.id');
+
+        return Inertia::render('schedules/Edit', [
+            'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
+            'exercises' => $this->presentScheduleExercises($schedule),
+            'availableExercises' => $schedule->user->exercises()
+                ->whereNotIn('id', $attachedIds)
+                ->get(['id', 'name']),
+        ]);
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function presentScheduleExercises(Schedule $schedule): Collection
+    {
+        return $schedule->exercises()->get()->map(fn (Exercise $exercise) => [
             'id' => $exercise->id,
             'name' => $exercise->name,
             'description' => $exercise->description,
@@ -56,11 +86,6 @@ class ScheduleController extends Controller
             'has_final_set' => $exercise->pivot->has_final_set,
             'final_set_drop_percent' => $exercise->pivot->final_set_drop_percent,
             'superset_group' => $exercise->pivot->superset_group,
-        ]);
-
-        return Inertia::render('schedules/Show', [
-            'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
-            'exercises' => $exercises,
         ]);
     }
 
