@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Exercise;
 use App\Models\Schedule;
+use App\Services\PreviousSetWeightResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -39,13 +40,13 @@ class ScheduleController extends Controller
     /**
      * Display a schedule with its exercises, ordered and grouped for supersets.
      */
-    public function show(Schedule $schedule): Response
+    public function show(Schedule $schedule, PreviousSetWeightResolver $resolver): Response
     {
         Gate::authorize('view', $schedule);
 
         return Inertia::render('schedules/Show', [
             'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
-            'exercises' => $this->presentScheduleExercises($schedule),
+            'exercises' => $this->presentScheduleExercises($schedule, $resolver),
         ]);
     }
 
@@ -70,7 +71,7 @@ class ScheduleController extends Controller
     /**
      * @return Collection<int, array<string, mixed>>
      */
-    private function presentScheduleExercises(Schedule $schedule): Collection
+    private function presentScheduleExercises(Schedule $schedule, ?PreviousSetWeightResolver $resolver = null): Collection
     {
         return $schedule->exercises()->get()->map(fn (Exercise $exercise) => [
             'id' => $exercise->id,
@@ -86,6 +87,7 @@ class ScheduleController extends Controller
             'has_final_set' => $exercise->pivot->has_final_set,
             'final_set_drop_percent' => $exercise->pivot->final_set_drop_percent,
             'superset_group' => $exercise->pivot->superset_group,
+            'previous' => $resolver?->resolve($schedule, $exercise, $exercise->pivot->final_set_drop_percent),
         ]);
     }
 
