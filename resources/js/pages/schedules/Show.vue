@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import RestTimerBadge from '@/components/RestTimerBadge.vue';
+import ExerciseSetTracker from '@/components/ExerciseSetTracker.vue';
 import { Badge } from '@/components/ui/badge';
 import scheduleRoutes from '@/routes/schedules';
+
+interface PreviousData {
+    weights: (number | null)[];
+    final_set_weight: number | null;
+    today: {
+        id: number;
+        weights: (number | null)[];
+        final_set_weight: number | null;
+    } | null;
+}
 
 interface ScheduleExercise {
     id: number;
@@ -19,6 +29,7 @@ interface ScheduleExercise {
     has_final_set: boolean;
     final_set_drop_percent: number;
     superset_group: number | null;
+    previous: PreviousData;
 }
 
 const props = defineProps<{
@@ -63,20 +74,6 @@ const blocks = computed(() => {
 
     return result;
 });
-
-function repsLabel(exercise: ScheduleExercise): string {
-    if (exercise.is_custom_reps && exercise.custom_reps) {
-        return `${exercise.sets} serie: ${exercise.custom_reps.join('-')} rip.`;
-    }
-
-    return `${exercise.sets} x ${exercise.reps ?? '?'}`;
-}
-
-function finalSetLabel(exercise: ScheduleExercise): string {
-    return exercise.final_set_drop_percent === 0
-        ? '(max)'
-        : `-${exercise.final_set_drop_percent}%`;
-}
 </script>
 
 <template>
@@ -108,32 +105,12 @@ function finalSetLabel(exercise: ScheduleExercise): string {
                     Superset
                 </Badge>
 
-                <div
+                <ExerciseSetTracker
                     v-for="exercise in block"
                     :key="exercise.id"
-                    class="flex items-center gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
-                >
-                    <img
-                        v-if="exercise.image_url"
-                        :src="exercise.image_url"
-                        :alt="exercise.name"
-                        class="h-16 w-16 shrink-0 rounded-md object-cover"
-                    />
-                    <div class="flex-1">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-lg font-medium">
-                                {{ exercise.name }}
-                            </h2>
-                            <RestTimerBadge :seconds="exercise.rest_seconds" />
-                        </div>
-                        <p class="text-sm text-muted-foreground">
-                            {{ repsLabel(exercise) }}
-                            <span v-if="exercise.has_final_set">
-                                + serie finale {{ finalSetLabel(exercise) }}
-                            </span>
-                        </p>
-                    </div>
-                </div>
+                    :schedule-id="schedule.id"
+                    :exercise="exercise"
+                />
             </div>
         </div>
     </div>

@@ -7,6 +7,7 @@ use App\Models\Exercise;
 use App\Models\Schedule;
 use App\Models\WorkoutLog;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
 
 class WorkoutLogController extends Controller
 {
@@ -42,6 +43,8 @@ class WorkoutLogController extends Controller
                 ...$attributes,
             ]);
         }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Salvato: {$exercise->name}"]);
 
         return back();
     }
