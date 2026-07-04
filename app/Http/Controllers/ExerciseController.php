@@ -18,7 +18,8 @@ class ExerciseController extends Controller
      */
     public function index(Request $request): Response
     {
-        $exercises = $request->user()->exercises()->get(['id', 'name', 'description']);
+        $exercises = $request->user()->exercises()->get(['id', 'name', 'description'])
+            ->map(fn (Exercise $exercise) => $this->present($exercise));
 
         return Inertia::render('exercises/Index', [
             'exercises' => $exercises,
@@ -38,7 +39,11 @@ class ExerciseController extends Controller
      */
     public function store(StoreExerciseRequest $request): RedirectResponse
     {
-        $request->user()->exercises()->create($request->validated());
+        $exercise = $request->user()->exercises()->create($request->safe()->except('image'));
+
+        if ($request->hasFile('image')) {
+            $exercise->addMediaFromRequest('image')->toMediaCollection('image');
+        }
 
         return to_route('exercises.index');
     }
@@ -51,7 +56,7 @@ class ExerciseController extends Controller
         Gate::authorize('update', $exercise);
 
         return Inertia::render('exercises/Edit', [
-            'exercise' => $exercise->only(['id', 'name', 'description']),
+            'exercise' => $this->present($exercise),
         ]);
     }
 
@@ -60,7 +65,11 @@ class ExerciseController extends Controller
      */
     public function update(UpdateExerciseRequest $request, Exercise $exercise): RedirectResponse
     {
-        $exercise->update($request->validated());
+        $exercise->update($request->safe()->except('image'));
+
+        if ($request->hasFile('image')) {
+            $exercise->addMediaFromRequest('image')->toMediaCollection('image');
+        }
 
         return to_route('exercises.index');
     }
@@ -81,5 +90,18 @@ class ExerciseController extends Controller
         $exercise->delete();
 
         return to_route('exercises.index');
+    }
+
+    /**
+     * @return array{id: int, name: string, description: string|null, image_url: string|null}
+     */
+    private function present(Exercise $exercise): array
+    {
+        return [
+            'id' => $exercise->id,
+            'name' => $exercise->name,
+            'description' => $exercise->description,
+            'image_url' => $exercise->getFirstMediaUrl('image') ?: null,
+        ];
     }
 }

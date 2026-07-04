@@ -56,6 +56,18 @@ defineOptions({
                 <InputError :message="errors.description" />
             </div>
 
+            <div class="grid gap-2">
+                <Label for="image">Immagine</Label>
+                <input
+                    id="image"
+                    name="image"
+                    type="file"
+                    accept="image/*"
+                    class="h-9 w-full rounded-md border border-input bg-transparent text-sm text-foreground file:mr-3 file:h-full file:border-0 file:bg-transparent file:px-3 file:font-medium file:text-foreground"
+                />
+                <InputError :message="errors.image" />
+            </div>
+
             <div class="flex items-center gap-4">
                 <Button :disabled="processing">Salva</Button>
             </div>

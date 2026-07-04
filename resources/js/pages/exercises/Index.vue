@@ -8,6 +8,7 @@ interface Exercise {
     id: number;
     name: string;
     description: string | null;
+    image_url: string | null;
 }
 
 defineProps<{
@@ -48,6 +49,12 @@ function destroy(exercise: Exercise) {
                 :key="exercise.id"
                 class="flex flex-col gap-2 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
             >
+                <img
+                    v-if="exercise.image_url"
+                    :src="exercise.image_url"
+                    :alt="exercise.name"
+                    class="h-32 w-full rounded-md object-cover"
+                />
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
                 <p class="text-sm text-muted-foreground">
                     {{ exercise.description }}
