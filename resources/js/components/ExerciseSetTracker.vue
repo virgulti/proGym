@@ -4,7 +4,12 @@ import { computed, ref } from 'vue';
 import WorkoutLogController from '@/actions/App/Http/Controllers/WorkoutLogController';
 import RestTimerBadge from '@/components/RestTimerBadge.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+
+// Deliberately not using the shadcn Input component here: weight fields
+// mirror the old app's plain white/dark-text/orange-border box, which
+// stays legible regardless of which card color sits behind it.
+const weightInputClass =
+    'w-20 rounded-md border-2 border-primary bg-white px-2 py-1 text-center text-sm text-black placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none';
 
 interface PreviousData {
     weights: (number | null)[];
@@ -141,15 +146,19 @@ function save() {
                     <span class="text-xs text-card-foreground/70"
                         >{{ repsForSet(index) }} rip.</span
                     >
-                    <Input
+                    <input
                         type="number"
                         step="0.5"
                         min="0"
-                        class="w-20 text-center"
+                        :class="weightInputClass"
                         :placeholder="placeholderForSet(index)"
-                        :model-value="weight ?? ''"
-                        @update:model-value="
-                            (v) => onSetInput(index, String(v))
+                        :value="weight ?? ''"
+                        @input="
+                            (e) =>
+                                onSetInput(
+                                    index,
+                                    (e.target as HTMLInputElement).value,
+                                )
                         "
                     />
                 </div>
@@ -161,14 +170,19 @@ function save() {
                     <span class="text-xs text-card-foreground/70">{{
                         finalSetLabel
                     }}</span>
-                    <Input
+                    <input
                         type="number"
                         step="0.5"
                         min="0"
-                        class="w-20 text-center"
+                        :class="weightInputClass"
                         :placeholder="finalSetPlaceholder"
-                        :model-value="finalSetWeight ?? ''"
-                        @update:model-value="(v) => onFinalSetInput(String(v))"
+                        :value="finalSetWeight ?? ''"
+                        @input="
+                            (e) =>
+                                onFinalSetInput(
+                                    (e.target as HTMLInputElement).value,
+                                )
+                        "
                     />
                 </div>
 
