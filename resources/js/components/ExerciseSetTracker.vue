@@ -118,7 +118,7 @@ function save() {
 
 <template>
     <div
-        class="flex items-start gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+        class="flex items-start gap-4 rounded-xl bg-card p-4 text-card-foreground"
     >
         <img
             v-if="exercise.image_url"
@@ -138,7 +138,7 @@ function save() {
                     :key="index"
                     class="flex flex-col items-center gap-1"
                 >
-                    <span class="text-xs text-muted-foreground"
+                    <span class="text-xs text-card-foreground/70"
                         >{{ repsForSet(index) }} rip.</span
                     >
                     <Input
@@ -158,7 +158,7 @@ function save() {
                     v-if="exercise.has_final_set"
                     class="flex flex-col items-center gap-1"
                 >
-                    <span class="text-xs text-muted-foreground">{{
+                    <span class="text-xs text-card-foreground/70">{{
                         finalSetLabel
                     }}</span>
                     <Input
@@ -172,7 +172,7 @@ function save() {
                     />
                 </div>
 
-                <Button size="sm" @click="save">{{
+                <Button size="sm" variant="success" @click="save">{{
                     saved ? 'Salvato ✓' : 'Salva'
                 }}</Button>
             </div>

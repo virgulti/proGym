@@ -87,7 +87,7 @@ defineOptions({
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">Salva</Button>
+                <Button variant="success" :disabled="processing">Salva</Button>
             </div>
         </Form>
     </div>

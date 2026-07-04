@@ -35,17 +35,18 @@ defineOptions({
             <li v-for="schedule in schedules" :key="schedule.id">
                 <Link
                     :href="scheduleRoutes.show(schedule.id)"
-                    class="block rounded-xl border border-sidebar-border/70 p-4 transition-colors hover:border-sidebar-border dark:border-sidebar-border"
+                    class="block rounded-xl bg-primary p-6 text-center text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                    <div class="flex items-start justify-between gap-2">
-                        <h2 class="text-lg font-medium">{{ schedule.name }}</h2>
-                        <Badge variant="secondary">{{
-                            schedule.last_performed_label
-                        }}</Badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
+                    <h2 class="text-3xl font-semibold">{{ schedule.name }}</h2>
+                    <p
+                        v-if="schedule.description"
+                        class="mt-1 text-sm opacity-80"
+                    >
                         {{ schedule.description }}
                     </p>
+                    <Badge variant="secondary" class="mt-3">{{
+                        schedule.last_performed_label
+                    }}</Badge>
                 </Link>
             </li>
         </ul>

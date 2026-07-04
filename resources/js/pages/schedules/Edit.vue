@@ -243,7 +243,10 @@ function remove(exercise: ScheduleExercise) {
                     </div>
 
                     <div class="col-span-full flex gap-2">
-                        <Button :disabled="processing" @click="editingId = null"
+                        <Button
+                            variant="success"
+                            :disabled="processing"
+                            @click="editingId = null"
                             >Salva</Button
                         >
                         <Button

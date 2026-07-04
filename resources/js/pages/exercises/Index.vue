@@ -47,7 +47,7 @@ function destroy(exercise: Exercise) {
             <li
                 v-for="exercise in exercises"
                 :key="exercise.id"
-                class="flex flex-col gap-2 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+                class="flex flex-col gap-2 rounded-xl bg-card p-4 text-card-foreground"
             >
                 <img
                     v-if="exercise.image_url"
@@ -56,7 +56,7 @@ function destroy(exercise: Exercise) {
                     class="h-32 w-full rounded-md object-cover"
                 />
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
-                <p class="text-sm text-muted-foreground">
+                <p class="text-sm text-card-foreground/70">
                     {{ exercise.description }}
                 </p>
                 <div class="mt-auto flex gap-2 pt-2">
