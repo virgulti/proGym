@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import RestTimerBadge from '@/components/RestTimerBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import scheduleRoutes from '@/routes/schedules';
 
@@ -123,9 +124,7 @@ function finalSetLabel(exercise: ScheduleExercise): string {
                             <h2 class="text-lg font-medium">
                                 {{ exercise.name }}
                             </h2>
-                            <Badge variant="secondary"
-                                >{{ exercise.rest_seconds }}"</Badge
-                            >
+                            <RestTimerBadge :seconds="exercise.rest_seconds" />
                         </div>
                         <p class="text-sm text-muted-foreground">
                             {{ repsLabel(exercise) }}
