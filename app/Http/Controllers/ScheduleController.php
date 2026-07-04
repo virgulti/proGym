@@ -2,21 +2,80 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Exercise;
+use App\Models\Schedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ScheduleController extends Controller
 {
     /**
-     * Display the authenticated user's schedules.
+     * Display the authenticated user's schedules, ordered from the one
+     * performed longest ago to the most recently performed. Schedules
+     * never performed sort first.
      */
     public function index(Request $request): Response
     {
-        $schedules = $request->user()->schedules()->get(['id', 'name', 'description']);
+        $schedules = $request->user()->schedules()
+            ->withMax('workoutLogs as last_performed_at', 'performed_at')
+            ->orderBy('last_performed_at')
+            ->get()
+            ->map(fn (Schedule $schedule) => [
+                'id' => $schedule->id,
+                'name' => $schedule->name,
+                'description' => $schedule->description,
+                'last_performed_label' => $this->lastPerformedLabel($schedule->last_performed_at),
+            ]);
 
         return Inertia::render('schedules/Index', [
             'schedules' => $schedules,
         ]);
+    }
+
+    /**
+     * Display a schedule with its exercises, ordered and grouped for supersets.
+     */
+    public function show(Schedule $schedule): Response
+    {
+        Gate::authorize('view', $schedule);
+
+        $exercises = $schedule->exercises()->get()->map(fn (Exercise $exercise) => [
+            'id' => $exercise->id,
+            'name' => $exercise->name,
+            'description' => $exercise->description,
+            'image_url' => $exercise->getFirstMediaUrl('image') ?: null,
+            'order' => $exercise->pivot->order,
+            'sets' => $exercise->pivot->sets,
+            'reps' => $exercise->pivot->reps,
+            'is_custom_reps' => $exercise->pivot->is_custom_reps,
+            'custom_reps' => $exercise->pivot->custom_reps,
+            'rest_seconds' => $exercise->pivot->rest_seconds,
+            'has_final_set' => $exercise->pivot->has_final_set,
+            'final_set_drop_percent' => $exercise->pivot->final_set_drop_percent,
+            'superset_group' => $exercise->pivot->superset_group,
+        ]);
+
+        return Inertia::render('schedules/Show', [
+            'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
+            'exercises' => $exercises,
+        ]);
+    }
+
+    private function lastPerformedLabel(?string $lastPerformedAt): string
+    {
+        if ($lastPerformedAt === null) {
+            return 'Mai eseguita';
+        }
+
+        $days = (int) Carbon::parse($lastPerformedAt)->startOfDay()->diffInDays(now()->startOfDay());
+
+        return match (true) {
+            $days === 0 => 'Oggi',
+            $days === 1 => '1 giorno fa',
+            default => "{$days} giorni fa",
+        };
     }
 }
