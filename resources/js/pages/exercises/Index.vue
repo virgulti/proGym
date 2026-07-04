@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import ExerciseController from '@/actions/App/Http/Controllers/ExerciseController';
+import { Button } from '@/components/ui/button';
 import exerciseRoutes from '@/routes/exercises';
 
 interface Exercise {
@@ -17,13 +19,24 @@ defineOptions({
         breadcrumbs: [{ title: 'Esercizi', href: exerciseRoutes.index() }],
     },
 });
+
+function destroy(exercise: Exercise) {
+    if (confirm(`Eliminare l'esercizio "${exercise.name}"?`)) {
+        router.delete(ExerciseController.destroy.url(exercise.id));
+    }
+}
 </script>
 
 <template>
     <Head title="Esercizi" />
 
     <div class="flex h-full flex-1 flex-col gap-4 p-4">
-        <h1 class="text-xl font-semibold">Esercizi</h1>
+        <div class="flex items-center justify-between">
+            <h1 class="text-xl font-semibold">Esercizi</h1>
+            <Button as-child>
+                <Link :href="exerciseRoutes.create()">Nuovo esercizio</Link>
+            </Button>
+        </div>
 
         <p v-if="exercises.length === 0" class="text-muted-foreground">
             Nessun esercizio ancora.
@@ -33,12 +46,26 @@ defineOptions({
             <li
                 v-for="exercise in exercises"
                 :key="exercise.id"
-                class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+                class="flex flex-col gap-2 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
             >
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
                 <p class="text-sm text-muted-foreground">
                     {{ exercise.description }}
                 </p>
+                <div class="mt-auto flex gap-2 pt-2">
+                    <Button as-child size="sm" variant="secondary">
+                        <Link :href="exerciseRoutes.edit(exercise.id)"
+                            >Modifica</Link
+                        >
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant="destructive"
+                        @click="destroy(exercise)"
+                    >
+                        Elimina
+                    </Button>
+                </div>
             </li>
         </ul>
     </div>

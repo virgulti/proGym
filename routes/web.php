@@ -15,7 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // registered incrementally as their controller methods are implemented.
 Route::middleware(['auth'])->group(function () {
     Route::resource('schedules', ScheduleController::class)->only(['index']);
-    Route::resource('exercises', ExerciseController::class)->only(['index']);
+    Route::resource('exercises', ExerciseController::class)->except(['show']);
 });
 
 require __DIR__.'/settings.php';

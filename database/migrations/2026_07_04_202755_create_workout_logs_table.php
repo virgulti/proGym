@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('schedule_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('exercise_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('exercise_id')->constrained()->restrictOnDelete();
             $table->json('weights')->nullable();
             $table->decimal('final_set_weight', 6, 2)->nullable();
             $table->timestamp('performed_at');
