@@ -19,7 +19,9 @@ class WorkoutController extends Controller
     public function index(Request $request): Response
     {
         $workouts = $request->user()->workouts()
-            ->with('schedules:id,name')
+            ->with(['schedules' => fn ($query) => $query
+                ->select(['schedules.id', 'schedules.name'])
+                ->withCount('exercises')])
             ->orderByDesc('is_active')
             ->get()
             ->map(fn (Workout $workout) => [
@@ -30,6 +32,7 @@ class WorkoutController extends Controller
                     'id' => $schedule->id,
                     'name' => $schedule->name,
                     'order' => $schedule->pivot->order,
+                    'exercises_count' => $schedule->exercises_count,
                 ]),
             ]);
 

@@ -15,6 +15,7 @@ interface WorkoutSchedule {
     id: number;
     name: string;
     order: number;
+    exercises_count: number;
 }
 
 interface Workout {
@@ -148,7 +149,11 @@ function removeWorkout(workout: Workout) {
                         :key="schedule.id"
                         class="flex items-center justify-between gap-2 rounded-lg border border-sidebar-border/50 px-3 py-2"
                     >
-                        <span>{{ schedule.name }}</span>
+                        <span
+                            >{{ schedule.name }} ({{
+                                schedule.exercises_count
+                            }})</span
+                        >
                         <div class="flex gap-2">
                             <Button
                                 size="sm"

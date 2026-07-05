@@ -1,8 +1,27 @@
 <?php
 
+use App\Models\Exercise;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Workout;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('the index reports how many exercises each schedule has', function () {
+    $user = User::factory()->create();
+    $workout = Workout::factory()->for($user)->create();
+    $schedule = Schedule::factory()->for($user)->create();
+    $first = Exercise::factory()->for($user)->create();
+    $second = Exercise::factory()->for($user)->create();
+    $schedule->exercises()->attach($first, ['order' => 1, 'sets' => 3, 'rest_seconds' => 60, 'final_set_drop_percent' => 30]);
+    $schedule->exercises()->attach($second, ['order' => 2, 'sets' => 3, 'rest_seconds' => 60, 'final_set_drop_percent' => 30]);
+    $workout->schedules()->attach($schedule, ['order' => 1]);
+
+    $this->actingAs($user)
+        ->get('/workouts')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('workouts.0.schedules.0.exercises_count', 2)
+        );
+});
 
 test('a user can create a workout', function () {
     $user = User::factory()->create();
