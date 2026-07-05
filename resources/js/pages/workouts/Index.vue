@@ -192,13 +192,14 @@ function removeWorkout(workout: Workout) {
                         v-model="selectedScheduleId[workout.id]"
                         class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
-                        <option value="" disabled selected>
+                        <option value="" disabled selected class="text-black">
                             Aggiungi sessione...
                         </option>
                         <option
                             v-for="schedule in availableSchedulesFor(workout)"
                             :key="schedule.id"
                             :value="schedule.id"
+                            class="text-black"
                         >
                             {{ schedule.name }}
                         </option>
