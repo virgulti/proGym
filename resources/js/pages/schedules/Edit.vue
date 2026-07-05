@@ -11,6 +11,7 @@ import scheduleRoutes from '@/routes/schedules';
 interface ScheduleExercise {
     id: number;
     name: string;
+    image_url: string | null;
     order: number;
     sets: number;
     reps: number | null;
@@ -39,8 +40,8 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Sessioni', href: scheduleRoutes.index() },
-            { title: 'Modifica sessione', href: scheduleRoutes.index() },
+            { title: 'Schede', href: scheduleRoutes.index() },
+            { title: 'Modifica scheda', href: scheduleRoutes.index() },
         ],
     },
 });
@@ -83,7 +84,7 @@ function move(exercise: ScheduleExercise, direction: -1 | 1) {
 }
 
 function remove(exercise: ScheduleExercise) {
-    if (confirm(`Rimuovere "${exercise.name}" dalla sessione?`)) {
+    if (confirm(`Rimuovere "${exercise.name}" dalla scheda?`)) {
         router.delete(
             ScheduleExerciseController.destroy.url([
                 props.schedule.id,
@@ -256,86 +257,104 @@ function onDrop(target: ScheduleExercise) {
                     class="absolute inset-x-4 -bottom-1.5 h-1 rounded-full bg-primary"
                 />
 
-                <div class="flex items-center justify-between gap-2">
-                    <span class="flex cursor-grab items-center gap-2 font-medium">
-                        <span class="text-muted-foreground">⠿</span>
-                        {{ exercise.order }}. {{ exercise.name }}
-                        <span
-                            v-if="exercise.superset_group"
-                            class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-                        >
-                            Superset #{{ exercise.superset_group }}
-                        </span>
-                    </span>
-                    <div class="flex gap-2">
-                        <Button
-                            v-if="exercise.superset_group"
-                            size="sm"
-                            variant="secondary"
-                            @click="leaveSuperset(exercise)"
-                        >
-                            Esci dal superset
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            @click="move(exercise, -1)"
-                            >▲</Button
-                        >
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            @click="move(exercise, 1)"
-                            >▼</Button
-                        >
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            @click="toggleEdit(exercise)"
-                        >
-                            Modifica
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="destructive"
-                            @click="remove(exercise)"
-                            >Rimuovi</Button
-                        >
-                    </div>
-                </div>
-
-                <p
-                    v-if="editingId !== exercise.id"
-                    class="mt-1 text-sm text-muted-foreground"
-                >
-                    {{ exercise.sets }} serie
-                    <span v-if="exercise.is_custom_reps"
-                        >({{ exercise.custom_reps?.join('-') }} rip.)</span
+                <div class="flex items-start gap-4">
+                    <div
+                        class="flex h-32 w-32 shrink-0 items-center justify-center"
                     >
-                    <span v-else>x {{ exercise.reps }} rip.</span>
-                    · riposo {{ exercise.rest_seconds }}"
-                    <span v-if="exercise.has_final_set">
-                        · serie finale
-                        {{
-                            exercise.final_set_drop_percent === 0
-                                ? '(max)'
-                                : `-${exercise.final_set_drop_percent}%`
-                        }}
-                    </span>
-                </p>
+                        <img
+                            v-if="exercise.image_url"
+                            :src="exercise.image_url"
+                            :alt="exercise.name"
+                            class="h-auto w-full rounded-md object-contain"
+                        />
+                    </div>
 
-                <Form
-                    v-else
-                    v-bind="
-                        ScheduleExerciseController.update.form([
-                            schedule.id,
-                            exercise.id,
-                        ])
-                    "
-                    class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3"
-                    v-slot="{ errors, processing }"
-                    @success="editingId = null"
-                >
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="flex cursor-grab items-center gap-2 font-medium"
+                            >
+                                <span class="text-muted-foreground">⠿</span>
+                                {{ exercise.order }}. {{ exercise.name }}
+                                <span
+                                    v-if="exercise.superset_group"
+                                    class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                                >
+                                    Superset #{{ exercise.superset_group }}
+                                </span>
+                            </span>
+                            <div class="flex gap-2">
+                                <Button
+                                    v-if="exercise.superset_group"
+                                    size="sm"
+                                    variant="secondary"
+                                    @click="leaveSuperset(exercise)"
+                                >
+                                    Esci dal superset
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    @click="move(exercise, -1)"
+                                    >▲</Button
+                                >
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    @click="move(exercise, 1)"
+                                    >▼</Button
+                                >
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    @click="toggleEdit(exercise)"
+                                >
+                                    Modifica
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    @click="remove(exercise)"
+                                    >Rimuovi</Button
+                                >
+                            </div>
+                        </div>
+
+                        <p
+                            v-if="editingId !== exercise.id"
+                            class="mt-1 text-sm text-muted-foreground"
+                        >
+                            {{ exercise.sets }} serie
+                            <span v-if="exercise.is_custom_reps"
+                                >({{
+                                    exercise.custom_reps?.join('-')
+                                }}
+                                rip.)</span
+                            >
+                            <span v-else>x {{ exercise.reps }} rip.</span>
+                            · riposo {{ exercise.rest_seconds }}"
+                            <span v-if="exercise.has_final_set">
+                                · serie finale
+                                {{
+                                    exercise.final_set_drop_percent === 0
+                                        ? '(max)'
+                                        : `-${exercise.final_set_drop_percent}%`
+                                }}
+                            </span>
+                        </p>
+
+                        <Form
+                            v-else
+                            v-bind="
+                                ScheduleExerciseController.update.form([
+                                    schedule.id,
+                                    exercise.id,
+                                ])
+                            "
+                            class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3"
+                            v-slot="{ errors, processing }"
+                            @success="editingId = null"
+                        >
                     <input type="hidden" name="order" :value="exercise.order" />
                     <input
                         type="hidden"
@@ -457,6 +476,8 @@ function onDrop(target: ScheduleExercise) {
                         >
                     </div>
                 </Form>
+                    </div>
+                </div>
             </div>
 
             <p v-if="exercises.length === 0" class="text-muted-foreground">
