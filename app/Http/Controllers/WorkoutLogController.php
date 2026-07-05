@@ -29,6 +29,7 @@ class WorkoutLogController extends Controller
 
         $attributes = [
             'weights' => $data['weights'],
+            'completed_sets' => $data['completed_sets'] ?? null,
             'final_set_weight' => $data['final_set_weight'] ?? null,
             'performed_at' => now(),
         ];

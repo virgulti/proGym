@@ -7,10 +7,12 @@ import scheduleRoutes from '@/routes/schedules';
 
 interface PreviousData {
     weights: (number | null)[];
+    completed_sets: boolean[];
     final_set_weight: number | null;
     today: {
         id: number;
         weights: (number | null)[];
+        completed_sets: boolean[];
         final_set_weight: number | null;
     } | null;
 }

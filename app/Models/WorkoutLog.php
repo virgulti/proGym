@@ -15,12 +15,13 @@ use Illuminate\Support\Carbon;
  * @property int $schedule_id
  * @property int $exercise_id
  * @property array<int, float|null>|null $weights
+ * @property array<int, bool>|null $completed_sets
  * @property float|null $final_set_weight
  * @property Carbon $performed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'schedule_id', 'exercise_id', 'weights', 'final_set_weight', 'performed_at'])]
+#[Fillable(['user_id', 'schedule_id', 'exercise_id', 'weights', 'completed_sets', 'final_set_weight', 'performed_at'])]
 class WorkoutLog extends Model
 {
     /** @use HasFactory<WorkoutLogFactory> */
@@ -33,6 +34,7 @@ class WorkoutLog extends Model
     {
         return [
             'weights' => 'array',
+            'completed_sets' => 'array',
             'final_set_weight' => 'float',
             'performed_at' => 'datetime',
         ];

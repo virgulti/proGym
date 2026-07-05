@@ -17,8 +17,9 @@ class PreviousSetWeightResolver
     /**
      * @return array{
      *     weights: array<int, float|null>,
+     *     completed_sets: array<int, bool>,
      *     final_set_weight: float|null,
-     *     today: array{id: int, weights: array<int, float|null>, final_set_weight: float|null}|null,
+     *     today: array{id: int, weights: array<int, float|null>, completed_sets: array<int, bool>, final_set_weight: float|null}|null,
      * }
      */
     public function resolve(Schedule $schedule, Exercise $exercise, int $finalSetDropPercent): array
@@ -41,10 +42,12 @@ class PreviousSetWeightResolver
 
         return [
             'weights' => $historyWeights,
+            'completed_sets' => $history?->completed_sets ?? [],
             'final_set_weight' => $this->resolveFinalSetPlaceholder($historyWeights, $history?->final_set_weight, $finalSetDropPercent),
             'today' => $today ? [
                 'id' => $today->id,
                 'weights' => $today->weights ?? [],
+                'completed_sets' => $today->completed_sets ?? [],
                 'final_set_weight' => $today->final_set_weight,
             ] : null,
         ];

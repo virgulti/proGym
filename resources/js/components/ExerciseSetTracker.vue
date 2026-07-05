@@ -15,10 +15,12 @@ const weightInputClass =
 
 interface PreviousData {
     weights: (number | null)[];
+    completed_sets: boolean[];
     final_set_weight: number | null;
     today: {
         id: number;
         weights: (number | null)[];
+        completed_sets: boolean[];
         final_set_weight: number | null;
     } | null;
 }
@@ -67,6 +69,35 @@ const finalSetWeight = ref<number | null>(
 );
 const finalSetTouched = ref(false);
 const saved = ref(false);
+
+const completedSets = ref<boolean[]>(
+    Array.from(
+        { length: props.exercise.sets },
+        (_, i) => props.exercise.previous.today?.completed_sets[i] ?? false,
+    ),
+);
+
+function toggleCompleted(index: number) {
+    completedSets.value[index] = !completedSets.value[index];
+}
+
+/** Whether this set was completed last time, or null if never done before. */
+function completedLastTime(index: number): boolean | null {
+    return props.exercise.previous.completed_sets[index] ?? null;
+}
+
+function repClasses(index: number): (string | Record<string, boolean>)[] {
+    return [
+        'cursor-pointer rounded px-1 select-none transition-colors',
+        {
+            'bg-green-800 text-white': completedSets.value[index],
+            'text-card-foreground/70': !completedSets.value[index],
+            'ring-1 ring-destructive/70':
+                !completedSets.value[index] &&
+                completedLastTime(index) === false,
+        },
+    ];
+}
 
 function repsForSet(index: number): number | string {
     if (props.exercise.is_custom_reps && props.exercise.custom_reps) {
@@ -120,6 +151,7 @@ function save() {
         WorkoutLogController.store.url([props.scheduleId, props.exercise.id]),
         {
             weights: weights.value,
+            completed_sets: completedSets.value,
             final_set_weight: props.exercise.has_final_set
                 ? finalSetWeight.value
                 : null,
@@ -178,7 +210,17 @@ function save() {
                     :key="index"
                     class="flex flex-col items-center gap-1"
                 >
-                    <span class="text-xs text-card-foreground/70"
+                    <span
+                        class="text-xs"
+                        :class="repClasses(index)"
+                        :title="
+                            completedLastTime(index) === false
+                                ? 'La volta scorsa non completato'
+                                : completedLastTime(index) === true
+                                  ? 'La volta scorsa completato'
+                                  : undefined
+                        "
+                        @click="toggleCompleted(index)"
                         >{{ repsForSet(index) }} rip.</span
                     >
                     <input

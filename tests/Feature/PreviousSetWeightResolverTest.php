@@ -111,3 +111,22 @@ test('a log already recorded today is exposed separately without affecting the h
         ->and($result['today']['id'])->toBe($todayLog->id)
         ->and($result['today']['weights'])->toBe([45, 47, 50]);
 });
+
+test('completed_sets from the last session is exposed as a reminder', function () {
+    $user = User::factory()->create();
+    $schedule = Schedule::factory()->for($user)->create();
+    $exercise = Exercise::factory()->for($user)->create();
+
+    WorkoutLog::factory()->create([
+        'user_id' => $user->id,
+        'schedule_id' => $schedule->id,
+        'exercise_id' => $exercise->id,
+        'weights' => [40, 42, 44],
+        'completed_sets' => [true, false, true],
+        'performed_at' => now()->subDays(3),
+    ]);
+
+    $result = resolver()->resolve($schedule, $exercise, 30);
+
+    expect($result['completed_sets'])->toBe([true, false, true]);
+});

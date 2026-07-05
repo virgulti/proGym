@@ -68,6 +68,21 @@ test('a weight of zero is stored distinctly from a null (not performed) set', fu
         ->and($log->weights[2])->toBe(10);
 });
 
+test('completed_sets is stored alongside weights', function () {
+    $user = User::factory()->create();
+    $schedule = Schedule::factory()->for($user)->create();
+    $exercise = Exercise::factory()->for($user)->create();
+    attachExercise($schedule, $exercise);
+
+    $this->actingAs($user)->post("/schedules/{$schedule->id}/exercises/{$exercise->id}/workout-logs", [
+        'weights' => [40, 42, 44],
+        'completed_sets' => [true, false, true],
+    ])->assertRedirect();
+
+    $log = WorkoutLog::where('schedule_id', $schedule->id)->where('exercise_id', $exercise->id)->firstOrFail();
+    expect($log->completed_sets)->toBe([true, false, true]);
+});
+
 test('a user cannot log a workout for a schedule they do not own', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();

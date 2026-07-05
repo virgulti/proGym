@@ -25,6 +25,8 @@ class StoreWorkoutLogRequest extends FormRequest
         return [
             'weights' => ['required', 'array'],
             'weights.*' => ['nullable', 'numeric', 'min:0'],
+            'completed_sets' => ['nullable', 'array'],
+            'completed_sets.*' => ['boolean'],
             'final_set_weight' => ['nullable', 'numeric', 'min:0'],
         ];
     }
