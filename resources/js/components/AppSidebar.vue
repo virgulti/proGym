@@ -6,6 +6,7 @@ import {
     FolderGit2,
     LayoutGrid,
     ListChecks,
+    Rows3,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -23,6 +24,7 @@ import {
 import { dashboard } from '@/routes';
 import exercises from '@/routes/exercises';
 import schedules from '@/routes/schedules';
+import workouts from '@/routes/workouts';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -30,6 +32,11 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Workout',
+        href: workouts.index(),
+        icon: Rows3,
     },
     {
         title: 'Schede',

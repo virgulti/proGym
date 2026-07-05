@@ -63,4 +63,9 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasMany(WorkoutLog::class);
     }
+
+    public function workouts(): HasMany
+    {
+        return $this->hasMany(Workout::class);
+    }
 }

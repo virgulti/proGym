@@ -55,4 +55,11 @@ class Schedule extends Model
     {
         return $this->hasMany(WorkoutLog::class);
     }
+
+    public function workouts(): BelongsToMany
+    {
+        return $this->belongsToMany(Workout::class, 'schedule_workout')
+            ->withPivot(['id', 'order'])
+            ->withTimestamps();
+    }
 }

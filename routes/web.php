@@ -3,7 +3,9 @@
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScheduleExerciseController;
+use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\WorkoutLogController;
+use App\Http\Controllers\WorkoutScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -25,6 +27,13 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('schedules/{schedule}/exercises/{exercise}', [ScheduleExerciseController::class, 'destroy'])->name('schedules.exercises.destroy');
 
     Route::post('schedules/{schedule}/exercises/{exercise}/workout-logs', [WorkoutLogController::class, 'store'])->name('schedules.exercises.workout-logs.store');
+
+    Route::resource('workouts', WorkoutController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::post('workouts/{workout}/activate', [WorkoutController::class, 'activate'])->name('workouts.activate');
+
+    Route::post('workouts/{workout}/schedules', [WorkoutScheduleController::class, 'store'])->name('workouts.schedules.store');
+    Route::put('workouts/{workout}/schedules-reorder', [WorkoutScheduleController::class, 'reorder'])->name('workouts.schedules.reorder');
+    Route::delete('workouts/{workout}/schedules/{schedule}', [WorkoutScheduleController::class, 'destroy'])->name('workouts.schedules.destroy');
 });
 
 require __DIR__.'/settings.php';
