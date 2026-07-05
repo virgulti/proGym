@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ExerciseSetTracker from '@/components/ExerciseSetTracker.vue';
+import RestTimerBadge from '@/components/RestTimerBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import scheduleRoutes from '@/routes/schedules';
 
@@ -105,15 +106,17 @@ const blocks = computed(() => {
                         'rounded-xl border-2 border-dashed border-primary/40 p-3',
                 ]"
             >
-                <Badge v-if="block.length > 1" variant="outline" class="w-fit">
-                    Superset
-                </Badge>
+                <div v-if="block.length > 1" class="flex items-center gap-2">
+                    <Badge variant="outline" class="w-fit">Superset</Badge>
+                    <RestTimerBadge :seconds="block[0].rest_seconds" />
+                </div>
 
                 <ExerciseSetTracker
                     v-for="exercise in block"
                     :key="exercise.id"
                     :schedule-id="schedule.id"
                     :exercise="exercise"
+                    :show-timer="block.length === 1"
                 />
             </div>
         </div>

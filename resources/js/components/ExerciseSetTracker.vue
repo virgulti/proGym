@@ -43,10 +43,15 @@ interface ScheduleExercise {
     today_note: string | null;
 }
 
-const props = defineProps<{
-    scheduleId: number;
-    exercise: ScheduleExercise;
-}>();
+const props = withDefaults(
+    defineProps<{
+        scheduleId: number;
+        exercise: ScheduleExercise;
+        /** Hidden inside a superset, where one shared timer covers the group. */
+        showTimer?: boolean;
+    }>(),
+    { showTimer: true },
+);
 
 const noteOpen = ref(false);
 const noteText = ref(props.exercise.today_note ?? '');
@@ -182,7 +187,10 @@ function save() {
         <div class="flex-1">
             <div class="flex items-center gap-2">
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
-                <RestTimerBadge :seconds="exercise.rest_seconds" />
+                <RestTimerBadge
+                    v-if="showTimer"
+                    :seconds="exercise.rest_seconds"
+                />
                 <Badge variant="outline" class="text-xs">
                     {{
                         exercise.weight_mode === 'total'
