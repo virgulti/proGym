@@ -178,20 +178,22 @@ function save() {
     <div
         class="flex items-start gap-4 rounded-xl bg-card p-4 text-card-foreground"
     >
+    <div class="w-32 h-32 flex items-center justify-center">
         <img
             v-if="exercise.image_url"
             :src="exercise.image_url"
             :alt="exercise.name"
-            class="h-16 w-16 shrink-0 rounded-md object-cover"
+            class="w-full h-auto object-contain rounded-md"
         />
+    </div>
         <div class="flex-1">
-            <div class="flex items-center gap-2">
-                <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
-                <RestTimerBadge
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="flex flex-nowrap flex-none text-lg font-medium">{{ exercise.name }}</h2>
+                <RestTimerBadge class="flex flex-nowrap"
                     v-if="showTimer"
                     :seconds="exercise.rest_seconds"
                 />
-                <Badge variant="outline" class="text-xs">
+                <Badge variant="outline" class="flex flex-wrap text-xs">
                     {{
                         exercise.weight_mode === 'total'
                             ? 'Peso totale'
@@ -200,7 +202,7 @@ function save() {
                 </Badge>
                 <button
                     type="button"
-                    class="text-card-foreground/70 hover:text-card-foreground"
+                    class="flex flex-nowrap flex-none text-card-foreground/70 hover:text-card-foreground"
                     :class="{ 'text-primary': noteText }"
                     :aria-label="
                         noteOpen ? 'Chiudi note' : 'Aggiungi/modifica nota'

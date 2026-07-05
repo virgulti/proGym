@@ -17,8 +17,8 @@ defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Dashboard', href: dashboard() },
-            { title: 'Andamento esercizi', href: trendingRoutes.index() },
+            { title: 'Andamento', href: dashboard() },
+            { title: 'Dettaglio esercizio', href: trendingRoutes.index() },
         ],
     },
 });

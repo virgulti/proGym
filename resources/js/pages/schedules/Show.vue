@@ -54,7 +54,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Sessioni', href: scheduleRoutes.index() },
-            { title: 'Dettaglio sessione', href: scheduleRoutes.index() },
+            { title: 'Sessione attiva', href: scheduleRoutes.index() },
         ],
     },
 });

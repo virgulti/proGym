@@ -35,7 +35,7 @@ defineOptions({
             "
             class="text-muted-foreground"
         >
-            Nessuna sessione ancora.
+            Nessuna scheda ancora.
         </p>
 
         <ul

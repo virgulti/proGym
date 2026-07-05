@@ -49,12 +49,14 @@ function destroy(exercise: Exercise) {
                 :key="exercise.id"
                 class="flex flex-col gap-2 rounded-xl bg-card p-4 text-card-foreground"
             >
+            <div class="w-full h-32 flex items-center justify-center">
                 <img
                     v-if="exercise.image_url"
                     :src="exercise.image_url"
                     :alt="exercise.name"
-                    class="h-32 w-full rounded-md object-cover"
+                    class="w-1/2 h-auto object-contain rounded-md"
                 />
+                </div>
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
                 <p class="text-sm text-card-foreground/70">
                     {{ exercise.description }}

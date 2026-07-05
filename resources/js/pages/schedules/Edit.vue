@@ -40,7 +40,7 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Schede', href: scheduleRoutes.index() },
+            { title: 'Workout', href: scheduleRoutes.index() },
             { title: 'Modifica scheda', href: scheduleRoutes.index() },
         ],
     },
@@ -259,7 +259,7 @@ function onDrop(target: ScheduleExercise) {
 
                 <div class="flex items-start gap-4">
                     <div
-                        class="flex h-32 w-32 shrink-0 items-center justify-center"
+                        class="flex h-16 w-16 shrink-0 items-center justify-center"
                     >
                         <img
                             v-if="exercise.image_url"

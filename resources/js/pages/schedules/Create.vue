@@ -16,21 +16,21 @@ defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Sessioni', href: scheduleRoutes.index() },
-            { title: 'Nuova sessione', href: scheduleRoutes.create() },
+            { title: 'Schede', href: scheduleRoutes.index() },
+            { title: 'Nuova scheda', href: scheduleRoutes.create() },
         ],
     },
 });
 </script>
 
 <template>
-    <Head title="Nuova sessione" />
+    <Head title="Nuova scheda" />
 
     <div class="flex flex-col space-y-6 p-4">
         <Heading
             variant="small"
-            title="Nuova sessione"
-            description="Crea una nuova sessione palestra"
+            title="Nuova scheda"
+            description="Crea una nuova scheda palestra"
         />
 
         <Form

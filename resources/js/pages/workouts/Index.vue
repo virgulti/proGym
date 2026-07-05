@@ -33,7 +33,6 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Dashboard', href: dashboard() },
             { title: 'Workout', href: workoutRoutes.index() },
         ],
     },
@@ -147,7 +146,7 @@ function removeWorkout(workout: Workout) {
                             (a, b) => a.order - b.order,
                         )"
                         :key="schedule.id"
-                        class="flex items-center justify-between gap-2 rounded-lg border border-sidebar-border/50 px-3 py-2"
+                        class="flex items-center justify-between gap-2 bg-card rounded-lg border border-sidebar-border/50 px-3 py-2"
                     >
                         <span
                             >{{ schedule.name }} ({{
