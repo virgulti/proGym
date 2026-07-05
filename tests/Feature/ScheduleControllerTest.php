@@ -32,11 +32,32 @@ test('schedules are ordered from never performed to most recently performed', fu
 
     $response->assertInertia(fn ($page) => $page
         ->component('schedules/Index')
-        ->where('schedules.0.name', 'Never')
-        ->where('schedules.0.last_performed_label', 'Mai eseguita')
-        ->where('schedules.1.name', 'Oldest')
-        ->where('schedules.2.name', 'Recent')
-        ->where('schedules.2.last_performed_label', '1 giorno fa')
+        ->where('activeWorkoutSchedules', [])
+        ->where('otherSchedules.0.name', 'Never')
+        ->where('otherSchedules.0.last_performed_label', 'Mai eseguita')
+        ->where('otherSchedules.1.name', 'Oldest')
+        ->where('otherSchedules.2.name', 'Recent')
+        ->where('otherSchedules.2.last_performed_label', '1 giorno fa')
+    );
+});
+
+test('schedules in the active workout are split out from the rest, keeping the same order', function () {
+    $user = User::factory()->create();
+
+    $inWorkout = Schedule::factory()->for($user)->create(['name' => 'InWorkout']);
+    $notInWorkout = Schedule::factory()->for($user)->create(['name' => 'NotInWorkout']);
+
+    $workout = Workout::factory()->for($user)->create(['is_active' => true]);
+    $workout->schedules()->attach($inWorkout, ['order' => 1]);
+
+    $response = $this->actingAs($user)->get('/schedules');
+
+    $response->assertInertia(fn ($page) => $page
+        ->component('schedules/Index')
+        ->has('activeWorkoutSchedules', 1)
+        ->where('activeWorkoutSchedules.0.name', 'InWorkout')
+        ->has('otherSchedules', 1)
+        ->where('otherSchedules.0.name', 'NotInWorkout')
     );
 });
 

@@ -23,7 +23,7 @@ test('an authenticated user only sees their own schedules', function () {
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
         ->component('schedules/Index')
-        ->has('schedules', 1)
-        ->where('schedules.0.name', 'Mine')
+        ->has('otherSchedules', 1)
+        ->where('otherSchedules.0.name', 'Mine')
     );
 });

@@ -21,10 +21,14 @@ class ScheduleController extends Controller
     /**
      * Display the authenticated user's schedules, ordered from the one
      * performed longest ago to the most recently performed. Schedules
-     * never performed sort first.
+     * never performed sort first. Schedules in the active workout are
+     * split out from the rest, keeping this same ordering within each group.
      */
     public function index(Request $request): Response
     {
+        $activeWorkout = $request->user()->workouts()->where('is_active', true)->first();
+        $activeWorkoutScheduleIds = $activeWorkout?->schedules()->pluck('schedules.id')->all() ?? [];
+
         $schedules = $request->user()->schedules()
             ->withMax('workoutLogs as last_performed_at', 'performed_at')
             ->orderBy('last_performed_at')
@@ -36,8 +40,13 @@ class ScheduleController extends Controller
                 'last_performed_label' => NextScheduleResolver::lastPerformedLabel($schedule->last_performed_at),
             ]);
 
+        [$activeWorkoutSchedules, $otherSchedules] = $schedules->partition(
+            fn (array $schedule) => in_array($schedule['id'], $activeWorkoutScheduleIds, true)
+        );
+
         return Inertia::render('schedules/Index', [
-            'schedules' => $schedules,
+            'activeWorkoutSchedules' => $activeWorkoutSchedules->values(),
+            'otherSchedules' => $otherSchedules->values(),
         ]);
     }
 
