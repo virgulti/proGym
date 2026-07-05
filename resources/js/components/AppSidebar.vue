@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     ListChecks,
     Rows3,
+    TrendingUp,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -24,6 +25,7 @@ import {
 import { dashboard } from '@/routes';
 import exercises from '@/routes/exercises';
 import schedules from '@/routes/schedules';
+import trending from '@/routes/trending';
 import workouts from '@/routes/workouts';
 import type { NavItem } from '@/types';
 
@@ -47,6 +49,11 @@ const mainNavItems: NavItem[] = [
         title: 'Esercizi',
         href: exercises.index(),
         icon: Dumbbell,
+    },
+    {
+        title: 'Andamento',
+        href: trending.index(),
+        icon: TrendingUp,
     },
 ];
 

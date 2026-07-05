@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExerciseController;
+use App\Http\Controllers\ExerciseTrendController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScheduleExerciseController;
 use App\Http\Controllers\WorkoutController;
@@ -22,6 +23,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::resource('schedules', ScheduleController::class)->only(['index', 'show', 'edit']);
     Route::resource('exercises', ExerciseController::class)->except(['show']);
+
+    Route::get('trending', [ExerciseTrendController::class, 'index'])->name('trending.index');
+    Route::get('trending/{exercise}', [ExerciseTrendController::class, 'show'])->name('trending.show');
 
     Route::post('schedules/{schedule}/exercises', [ScheduleExerciseController::class, 'store'])->name('schedules.exercises.store');
     Route::put('schedules/{schedule}/exercises-reorder', [ScheduleExerciseController::class, 'reorder'])->name('schedules.exercises.reorder');
