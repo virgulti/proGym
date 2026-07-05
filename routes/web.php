@@ -6,6 +6,7 @@ use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScheduleExerciseController;
 use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\WorkoutLogController;
+use App\Http\Controllers\WorkoutNoteController;
 use App\Http\Controllers\WorkoutScheduleController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('schedules/{schedule}/exercises/{exercise}', [ScheduleExerciseController::class, 'destroy'])->name('schedules.exercises.destroy');
 
     Route::post('schedules/{schedule}/exercises/{exercise}/workout-logs', [WorkoutLogController::class, 'store'])->name('schedules.exercises.workout-logs.store');
+    Route::post('schedules/{schedule}/exercises/{exercise}/notes', [WorkoutNoteController::class, 'store'])->name('schedules.exercises.notes.store');
 
     Route::resource('workouts', WorkoutController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::post('workouts/{workout}/activate', [WorkoutController::class, 'activate'])->name('workouts.activate');

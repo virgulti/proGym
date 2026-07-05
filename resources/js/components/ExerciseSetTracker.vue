@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
+import { StickyNote } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import WorkoutLogController from '@/actions/App/Http/Controllers/WorkoutLogController';
+import WorkoutNoteController from '@/actions/App/Http/Controllers/WorkoutNoteController';
 import RestTimerBadge from '@/components/RestTimerBadge.vue';
 import { Button } from '@/components/ui/button';
 
@@ -34,12 +36,24 @@ interface ScheduleExercise {
     has_final_set: boolean;
     final_set_drop_percent: number;
     previous: PreviousData;
+    today_note: string | null;
 }
 
 const props = defineProps<{
     scheduleId: number;
     exercise: ScheduleExercise;
 }>();
+
+const noteOpen = ref(false);
+const noteText = ref(props.exercise.today_note ?? '');
+
+function saveNote() {
+    router.post(
+        WorkoutNoteController.store.url([props.scheduleId, props.exercise.id]),
+        { note: noteText.value },
+        { preserveScroll: true },
+    );
+}
 
 const weights = ref<(number | null)[]>(
     Array.from(
@@ -135,6 +149,27 @@ function save() {
             <div class="flex items-center gap-2">
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
                 <RestTimerBadge :seconds="exercise.rest_seconds" />
+                <button
+                    type="button"
+                    class="text-card-foreground/70 hover:text-card-foreground"
+                    :class="{ 'text-primary': noteText }"
+                    :aria-label="
+                        noteOpen ? 'Chiudi note' : 'Aggiungi/modifica nota'
+                    "
+                    @click="noteOpen = !noteOpen"
+                >
+                    <StickyNote class="size-4" />
+                </button>
+            </div>
+
+            <div v-if="noteOpen" class="mt-2 flex flex-col gap-1">
+                <textarea
+                    v-model="noteText"
+                    rows="2"
+                    placeholder="Nota per questo esercizio..."
+                    class="w-full max-w-md rounded-md border border-input bg-transparent p-2 text-sm"
+                    @blur="saveNote"
+                />
             </div>
 
             <div class="mt-3 flex flex-wrap items-end gap-3">

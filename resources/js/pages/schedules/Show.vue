@@ -30,6 +30,7 @@ interface ScheduleExercise {
     final_set_drop_percent: number;
     superset_group: number | null;
     previous: PreviousData;
+    today_note: string | null;
 }
 
 const props = defineProps<{

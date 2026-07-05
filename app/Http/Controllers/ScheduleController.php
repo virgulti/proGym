@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Exercise;
 use App\Models\Schedule;
+use App\Models\WorkoutNote;
 use App\Services\NextScheduleResolver;
 use App\Services\PreviousSetWeightResolver;
 use Illuminate\Http\Request;
@@ -44,9 +45,14 @@ class ScheduleController extends Controller
     {
         Gate::authorize('view', $schedule);
 
+        $todayNotes = WorkoutNote::query()
+            ->where('schedule_id', $schedule->id)
+            ->whereDate('performed_at', today())
+            ->pluck('note', 'exercise_id');
+
         return Inertia::render('schedules/Show', [
             'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
-            'exercises' => $this->presentScheduleExercises($schedule, $resolver),
+            'exercises' => $this->presentScheduleExercises($schedule, $resolver, $todayNotes),
         ]);
     }
 
@@ -69,9 +75,10 @@ class ScheduleController extends Controller
     }
 
     /**
+     * @param  Collection<int, string>|null  $todayNotes  Today's note text keyed by exercise ID.
      * @return Collection<int, array<string, mixed>>
      */
-    private function presentScheduleExercises(Schedule $schedule, ?PreviousSetWeightResolver $resolver = null): Collection
+    private function presentScheduleExercises(Schedule $schedule, ?PreviousSetWeightResolver $resolver = null, ?Collection $todayNotes = null): Collection
     {
         return $schedule->exercises()->get()->map(fn (Exercise $exercise) => [
             'id' => $exercise->id,
@@ -88,6 +95,7 @@ class ScheduleController extends Controller
             'final_set_drop_percent' => $exercise->pivot->final_set_drop_percent,
             'superset_group' => $exercise->pivot->superset_group,
             'previous' => $resolver?->resolve($schedule, $exercise, $exercise->pivot->final_set_drop_percent),
+            'today_note' => $todayNotes?->get($exercise->id),
         ]);
     }
 }
