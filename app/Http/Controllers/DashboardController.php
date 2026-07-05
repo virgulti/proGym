@@ -3,16 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Services\NextScheduleResolver;
+use App\Services\WeeklyAttendanceResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, NextScheduleResolver $resolver): Response
+    public function __invoke(Request $request, NextScheduleResolver $nextSchedule, WeeklyAttendanceResolver $attendance): Response
     {
         return Inertia::render('Dashboard', [
-            'nextSchedule' => $resolver->resolve($request->user()),
+            'nextSchedule' => $nextSchedule->resolve($request->user()),
+            'attendance' => $attendance->resolve($request->user()),
         ]);
     }
 }

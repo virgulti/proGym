@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Dumbbell, ListChecks, Rows3 } from '@lucide/vue';
+import AttendanceChart from '@/components/AttendanceChart.vue';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import exerciseRoutes from '@/routes/exercises';
@@ -16,6 +17,10 @@ interface NextSchedule {
 
 defineProps<{
     nextSchedule: NextSchedule | null;
+    attendance: {
+        labels: string[];
+        counts: number[];
+    };
 }>();
 
 defineOptions({
@@ -66,6 +71,16 @@ defineOptions({
                 suggerita.
             </p>
         </Link>
+
+        <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+            <h2 class="mb-2 text-sm font-medium text-muted-foreground">
+                Allenamenti per settimana
+            </h2>
+            <AttendanceChart
+                :labels="attendance.labels"
+                :counts="attendance.counts"
+            />
+        </div>
 
         <div class="grid gap-4 md:grid-cols-2">
             <Link
