@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ScheduleExerciseController from '@/actions/App/Http/Controllers/ScheduleExerciseController';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -46,8 +46,12 @@ defineOptions({
 
 const editingId = ref<number | null>(null);
 
+const sortedExercises = computed(() =>
+    [...props.exercises].sort((a, b) => a.order - b.order),
+);
+
 function move(exercise: ScheduleExercise, direction: -1 | 1) {
-    const sorted = [...props.exercises].sort((a, b) => a.order - b.order);
+    const sorted = sortedExercises.value;
     const index = sorted.findIndex((e) => e.id === exercise.id);
     const swapWith = index + direction;
 
@@ -55,13 +59,13 @@ function move(exercise: ScheduleExercise, direction: -1 | 1) {
         return;
     }
 
-    [sorted[index], sorted[swapWith]] = [sorted[swapWith], sorted[index]];
+    const reordered = [...sorted];
+    [reordered[index], reordered[swapWith]] = [
+        reordered[swapWith],
+        reordered[index],
+    ];
 
-    router.put(
-        scheduleRoutes.exercises.reorder.url(props.schedule.id),
-        { exercise_ids: sorted.map((e) => e.id) },
-        { preserveScroll: true },
-    );
+    reorder(reordered);
 }
 
 function remove(exercise: ScheduleExercise) {
@@ -75,6 +79,121 @@ function remove(exercise: ScheduleExercise) {
         );
     }
 }
+
+function reorder(orderedExercises: ScheduleExercise[]) {
+    router.put(
+        scheduleRoutes.exercises.reorder.url(props.schedule.id),
+        { exercise_ids: orderedExercises.map((e) => e.id) },
+        { preserveScroll: true },
+    );
+}
+
+/**
+ * Persist a pivot change by resubmitting the exercise's current
+ * configuration merged with the given overrides (the update endpoint
+ * requires the full pivot payload, not a partial patch).
+ */
+function updatePivot(
+    exercise: ScheduleExercise,
+    overrides: Partial<ScheduleExercise>,
+) {
+    router.put(
+        ScheduleExerciseController.update.url([
+            props.schedule.id,
+            exercise.id,
+        ]),
+        {
+            order: exercise.order,
+            sets: exercise.sets,
+            reps: exercise.reps,
+            is_custom_reps: exercise.is_custom_reps,
+            custom_reps: exercise.custom_reps,
+            rest_seconds: exercise.rest_seconds,
+            has_final_set: exercise.has_final_set,
+            final_set_drop_percent: exercise.final_set_drop_percent,
+            superset_group: exercise.superset_group,
+            ...overrides,
+        },
+        { preserveScroll: true },
+    );
+}
+
+function leaveSuperset(exercise: ScheduleExercise) {
+    updatePivot(exercise, { superset_group: null });
+}
+
+// Drag and drop: dropping in the middle of a row merges into a superset,
+// dropping near its top/bottom edge reorders before/after it instead.
+const draggedId = ref<number | null>(null);
+const dragOverId = ref<number | null>(null);
+const dragZone = ref<'before' | 'after' | 'merge' | null>(null);
+
+function onDragStart(exercise: ScheduleExercise) {
+    draggedId.value = exercise.id;
+}
+
+function onDragOver(event: DragEvent, exercise: ScheduleExercise) {
+    if (draggedId.value === null || draggedId.value === exercise.id) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const offset = (event.clientY - rect.top) / rect.height;
+
+    dragOverId.value = exercise.id;
+    dragZone.value = offset < 0.25 ? 'before' : offset > 0.75 ? 'after' : 'merge';
+}
+
+function onDragLeave(exercise: ScheduleExercise) {
+    if (dragOverId.value === exercise.id) {
+        dragOverId.value = null;
+        dragZone.value = null;
+    }
+}
+
+function nextSupersetGroup(): number {
+    const groups = props.exercises
+        .map((e) => e.superset_group)
+        .filter((group): group is number => group !== null);
+
+    return groups.length > 0 ? Math.max(...groups) + 1 : 1;
+}
+
+function onDrop(target: ScheduleExercise) {
+    const dragged = props.exercises.find((e) => e.id === draggedId.value);
+    const zone = dragZone.value;
+
+    draggedId.value = null;
+    dragOverId.value = null;
+    dragZone.value = null;
+
+    if (!dragged || dragged.id === target.id || !zone) {
+        return;
+    }
+
+    if (zone === 'merge') {
+        const group = target.superset_group ?? nextSupersetGroup();
+
+        if (target.superset_group === null) {
+            updatePivot(target, { superset_group: group });
+        }
+
+        updatePivot(dragged, { superset_group: group });
+
+        return;
+    }
+
+    const withoutDragged = sortedExercises.value.filter(
+        (e) => e.id !== dragged.id,
+    );
+    const targetIndex = withoutDragged.findIndex((e) => e.id === target.id);
+    const insertAt = zone === 'before' ? targetIndex : targetIndex + 1;
+
+    withoutDragged.splice(insertAt, 0, dragged);
+    reorder(withoutDragged);
+}
 </script>
 
 <template>
@@ -83,19 +202,65 @@ function remove(exercise: ScheduleExercise) {
     <div class="flex flex-col gap-6 p-4">
         <h1 class="text-xl font-semibold">Modifica {{ schedule.name }}</h1>
 
+        <p class="text-sm text-muted-foreground">
+            Trascina un esercizio sopra un altro per creare un superset
+            (rilascialo al centro); rilascialo vicino al bordo superiore o
+            inferiore per riordinare.
+        </p>
+
         <div class="flex flex-col gap-3">
             <div
-                v-for="exercise in [...exercises].sort(
-                    (a, b) => a.order - b.order,
-                )"
+                v-for="exercise in sortedExercises"
                 :key="exercise.id"
-                class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+                draggable="true"
+                class="relative rounded-xl border p-4 transition-colors"
+                :class="[
+                    exercise.superset_group
+                        ? 'border-primary/50 bg-primary/5'
+                        : 'border-sidebar-border/70 dark:border-sidebar-border',
+                    dragOverId === exercise.id &&
+                        dragZone === 'merge' &&
+                        'ring-2 ring-primary',
+                ]"
+                @dragstart="onDragStart(exercise)"
+                @dragover="onDragOver($event, exercise)"
+                @dragleave="onDragLeave(exercise)"
+                @drop="onDrop(exercise)"
+                @dragend="
+                    draggedId = null;
+                    dragOverId = null;
+                    dragZone = null;
+                "
             >
+                <div
+                    v-if="dragOverId === exercise.id && dragZone === 'before'"
+                    class="absolute inset-x-4 -top-1.5 h-1 rounded-full bg-primary"
+                />
+                <div
+                    v-if="dragOverId === exercise.id && dragZone === 'after'"
+                    class="absolute inset-x-4 -bottom-1.5 h-1 rounded-full bg-primary"
+                />
+
                 <div class="flex items-center justify-between gap-2">
-                    <span class="font-medium"
-                        >{{ exercise.order }}. {{ exercise.name }}</span
-                    >
+                    <span class="flex cursor-grab items-center gap-2 font-medium">
+                        <span class="text-muted-foreground">⠿</span>
+                        {{ exercise.order }}. {{ exercise.name }}
+                        <span
+                            v-if="exercise.superset_group"
+                            class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                        >
+                            Superset #{{ exercise.superset_group }}
+                        </span>
+                    </span>
                     <div class="flex gap-2">
+                        <Button
+                            v-if="exercise.superset_group"
+                            size="sm"
+                            variant="secondary"
+                            @click="leaveSuperset(exercise)"
+                        >
+                            Esci dal superset
+                        </Button>
                         <Button
                             size="sm"
                             variant="secondary"
@@ -147,9 +312,6 @@ function remove(exercise: ScheduleExercise) {
                                 : `-${exercise.final_set_drop_percent}%`
                         }}
                     </span>
-                    <span v-if="exercise.superset_group">
-                        · superset #{{ exercise.superset_group }}</span
-                    >
                 </p>
 
                 <Form
@@ -164,6 +326,11 @@ function remove(exercise: ScheduleExercise) {
                     v-slot="{ errors, processing }"
                 >
                     <input type="hidden" name="order" :value="exercise.order" />
+                    <input
+                        type="hidden"
+                        name="superset_group"
+                        :value="exercise.superset_group ?? ''"
+                    />
 
                     <div class="grid gap-1">
                         <Label :for="`sets-${exercise.id}`">Serie</Label>
@@ -227,19 +394,6 @@ function remove(exercise: ScheduleExercise) {
                             :default-value="exercise.final_set_drop_percent"
                         />
                         <InputError :message="errors.final_set_drop_percent" />
-                    </div>
-
-                    <div class="grid gap-1">
-                        <Label :for="`superset-${exercise.id}`"
-                            >Gruppo superset</Label
-                        >
-                        <Input
-                            :id="`superset-${exercise.id}`"
-                            name="superset_group"
-                            type="number"
-                            min="1"
-                            :default-value="exercise.superset_group ?? ''"
-                        />
                     </div>
 
                     <div class="col-span-full flex gap-2">
