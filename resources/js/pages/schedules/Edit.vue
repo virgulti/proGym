@@ -46,6 +46,19 @@ defineOptions({
 });
 
 const editingId = ref<number | null>(null);
+const editHasFinalSet = ref(false);
+const newHasFinalSet = ref(false);
+
+function toggleEdit(exercise: ScheduleExercise) {
+    if (editingId.value === exercise.id) {
+        editingId.value = null;
+
+        return;
+    }
+
+    editingId.value = exercise.id;
+    editHasFinalSet.value = exercise.has_final_set;
+}
 
 const sortedExercises = computed(() =>
     [...props.exercises].sort((a, b) => a.order - b.order),
@@ -278,12 +291,7 @@ function onDrop(target: ScheduleExercise) {
                         <Button
                             size="sm"
                             variant="secondary"
-                            @click="
-                                editingId =
-                                    editingId === exercise.id
-                                        ? null
-                                        : exercise.id
-                            "
+                            @click="toggleEdit(exercise)"
                         >
                             Modifica
                         </Button>
@@ -371,20 +379,32 @@ function onDrop(target: ScheduleExercise) {
                         <InputError :message="errors.rest_seconds" />
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <input
-                            :id="`has-final-${exercise.id}`"
-                            type="checkbox"
-                            name="has_final_set"
-                            value="1"
-                            :checked="exercise.has_final_set"
-                        />
-                        <Label :for="`has-final-${exercise.id}`"
-                            >Serie finale</Label
-                        >
+                    <div class="col-span-full grid gap-1">
+                        <div class="flex items-center gap-2">
+                            <input
+                                :id="`has-final-${exercise.id}`"
+                                type="checkbox"
+                                name="has_final_set"
+                                value="1"
+                                :checked="exercise.has_final_set"
+                                @change="
+                                    editHasFinalSet = (
+                                        $event.target as HTMLInputElement
+                                    ).checked
+                                "
+                            />
+                            <Label :for="`has-final-${exercise.id}`"
+                                >Serie finale</Label
+                            >
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            Aggiunge una serie extra a fine esercizio, con un
+                            peso ridotto rispetto alle serie normali (es. un
+                            ultimo drop-set).
+                        </p>
                     </div>
 
-                    <div class="grid gap-1">
+                    <div v-if="editHasFinalSet" class="grid gap-1">
                         <Label :for="`drop-${exercise.id}`"
                             >% riduzione serie finale</Label
                         >
@@ -411,12 +431,14 @@ function onDrop(target: ScheduleExercise) {
                             <option
                                 value="total"
                                 :selected="exercise.weight_mode === 'total'"
+                                class="text-black"
                             >
                                 Totale
                             </option>
                             <option
                                 value="one_side"
                                 :selected="exercise.weight_mode === 'one_side'"
+                                class="text-black"
                             >
                                 Per lato
                             </option>
@@ -465,6 +487,7 @@ function onDrop(target: ScheduleExercise) {
                             v-for="option in availableExercises"
                             :key="option.id"
                             :value="option.id"
+                            class="text-black"
                         >
                             {{ option.name }}
                         </option>
@@ -514,7 +537,7 @@ function onDrop(target: ScheduleExercise) {
                     <InputError :message="errors.rest_seconds" />
                 </div>
 
-                <div class="grid gap-1">
+                <div v-if="newHasFinalSet" class="grid gap-1">
                     <Label for="new-drop">% riduzione serie finale</Label>
                     <Input
                         id="new-drop"
@@ -527,14 +550,26 @@ function onDrop(target: ScheduleExercise) {
                     <InputError :message="errors.final_set_drop_percent" />
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <input
-                        id="new-has-final"
-                        type="checkbox"
-                        name="has_final_set"
-                        value="1"
-                    />
-                    <Label for="new-has-final">Serie finale</Label>
+                <div class="col-span-full grid gap-1">
+                    <div class="flex items-center gap-2">
+                        <input
+                            id="new-has-final"
+                            type="checkbox"
+                            name="has_final_set"
+                            value="1"
+                            @change="
+                                newHasFinalSet = (
+                                    $event.target as HTMLInputElement
+                                ).checked
+                            "
+                        />
+                        <Label for="new-has-final">Serie finale</Label>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        Aggiunge una serie extra a fine esercizio, con un peso
+                        ridotto rispetto alle serie normali (es. un ultimo
+                        drop-set).
+                    </p>
                 </div>
 
                 <div class="grid gap-1">
@@ -554,8 +589,10 @@ function onDrop(target: ScheduleExercise) {
                         name="weight_mode"
                         class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
-                        <option value="total">Totale</option>
-                        <option value="one_side">Per lato</option>
+                        <option value="total" class="text-black">Totale</option>
+                        <option value="one_side" class="text-black">
+                            Per lato
+                        </option>
                     </select>
                 </div>
 

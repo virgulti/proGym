@@ -103,6 +103,62 @@ test('a user cannot detach an exercise from another user\'s schedule', function 
     expect($schedule->exercises()->count())->toBe(1);
 });
 
+test('final_set_drop_percent is not required when has_final_set is absent', function () {
+    $user = User::factory()->create();
+    $schedule = Schedule::factory()->for($user)->create();
+    $exercise = Exercise::factory()->for($user)->create();
+
+    $this->actingAs($user)->post("/schedules/{$schedule->id}/exercises", [
+        'exercise_id' => $exercise->id,
+        'order' => 1,
+        'sets' => 3,
+        'rest_seconds' => 60,
+        'weight_mode' => 'total',
+    ])->assertRedirect();
+
+    $pivot = $schedule->exercises()->first()->pivot;
+    expect($pivot->has_final_set)->toBeFalse();
+});
+
+test('final_set_drop_percent is required when has_final_set is checked', function () {
+    $user = User::factory()->create();
+    $schedule = Schedule::factory()->for($user)->create();
+    $exercise = Exercise::factory()->for($user)->create();
+
+    $this->actingAs($user)->post("/schedules/{$schedule->id}/exercises", [
+        'exercise_id' => $exercise->id,
+        'order' => 1,
+        'sets' => 3,
+        'rest_seconds' => 60,
+        'has_final_set' => true,
+        'weight_mode' => 'total',
+    ])->assertInvalid(['final_set_drop_percent']);
+});
+
+test('unchecking has_final_set on update actually turns it off', function () {
+    $user = User::factory()->create();
+    $schedule = Schedule::factory()->for($user)->create();
+    $exercise = Exercise::factory()->for($user)->create();
+    $schedule->exercises()->attach($exercise, [
+        'order' => 1,
+        'sets' => 3,
+        'rest_seconds' => 60,
+        'final_set_drop_percent' => 30,
+        'has_final_set' => true,
+    ]);
+
+    $this->actingAs($user)->put("/schedules/{$schedule->id}/exercises/{$exercise->id}", [
+        'order' => 1,
+        'sets' => 3,
+        'rest_seconds' => 60,
+        'weight_mode' => 'total',
+        // has_final_set intentionally omitted, as an unchecked checkbox would be.
+    ])->assertRedirect();
+
+    $pivot = $schedule->exercises()->first()->pivot;
+    expect($pivot->has_final_set)->toBeFalse();
+});
+
 test('reordering updates the order column consistently', function () {
     $user = User::factory()->create();
     $schedule = Schedule::factory()->for($user)->create();
