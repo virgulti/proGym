@@ -31,6 +31,11 @@ import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
+        title: 'Sessioni',
+        href: schedules.index(),
+        icon: ListChecks,
+    },
+    {
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
@@ -39,11 +44,6 @@ const mainNavItems: NavItem[] = [
         title: 'Workout',
         href: workouts.index(),
         icon: Rows3,
-    },
-    {
-        title: 'Schede',
-        href: schedules.index(),
-        icon: ListChecks,
     },
     {
         title: 'Esercizi',

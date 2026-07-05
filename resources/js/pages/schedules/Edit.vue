@@ -39,8 +39,8 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Schede', href: scheduleRoutes.index() },
-            { title: 'Modifica scheda', href: scheduleRoutes.index() },
+            { title: 'Sessioni', href: scheduleRoutes.index() },
+            { title: 'Modifica sessione', href: scheduleRoutes.index() },
         ],
     },
 });
@@ -70,7 +70,7 @@ function move(exercise: ScheduleExercise, direction: -1 | 1) {
 }
 
 function remove(exercise: ScheduleExercise) {
-    if (confirm(`Rimuovere "${exercise.name}" dalla scheda?`)) {
+    if (confirm(`Rimuovere "${exercise.name}" dalla sessione?`)) {
         router.delete(
             ScheduleExerciseController.destroy.url([
                 props.schedule.id,
@@ -438,7 +438,7 @@ function onDrop(target: ScheduleExercise) {
             </div>
 
             <p v-if="exercises.length === 0" class="text-muted-foreground">
-                Nessun esercizio in questa scheda.
+                Nessun esercizio in questa sessione.
             </p>
         </div>
 
@@ -571,7 +571,7 @@ function onDrop(target: ScheduleExercise) {
                         class="mt-2 text-sm text-muted-foreground"
                     >
                         Tutti gli esercizi del catalogo sono gia' in questa
-                        scheda.
+                        sessione.
                     </p>
                 </div>
             </Form>

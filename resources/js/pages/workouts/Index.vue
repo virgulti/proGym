@@ -174,7 +174,7 @@ function removeWorkout(workout: Workout) {
                         v-if="workout.schedules.length === 0"
                         class="text-sm text-muted-foreground"
                     >
-                        Nessuna scheda in questo workout.
+                        Nessuna sessione in questo workout.
                     </p>
                 </div>
 
@@ -187,7 +187,7 @@ function removeWorkout(workout: Workout) {
                         class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
                         <option value="" disabled selected>
-                            Aggiungi scheda...
+                            Aggiungi sessione...
                         </option>
                         <option
                             v-for="schedule in availableSchedulesFor(workout)"

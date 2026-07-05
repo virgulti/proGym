@@ -30,7 +30,7 @@ defineOptions({
         <h1 class="text-xl font-semibold">Andamento esercizi</h1>
 
         <p v-if="exercises.length === 0" class="text-muted-foreground">
-            Nessun esercizio presente in una scheda.
+            Nessun esercizio presente in una sessione.
         </p>
 
         <ul v-else class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

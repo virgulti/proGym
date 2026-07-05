@@ -53,8 +53,8 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Schede', href: scheduleRoutes.index() },
-            { title: 'Dettaglio scheda', href: scheduleRoutes.index() },
+            { title: 'Sessioni', href: scheduleRoutes.index() },
+            { title: 'Dettaglio sessione', href: scheduleRoutes.index() },
         ],
     },
 });
@@ -93,7 +93,7 @@ const blocks = computed(() => {
         </div>
 
         <p v-if="exercises.length === 0" class="text-muted-foreground">
-            Nessun esercizio in questa scheda.
+            Nessun esercizio in questa sessione.
         </p>
 
         <div v-else class="flex flex-col gap-3">

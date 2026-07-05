@@ -16,19 +16,19 @@ defineProps<{
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Schede', href: scheduleRoutes.index() }],
+        breadcrumbs: [{ title: 'Sessioni', href: scheduleRoutes.index() }],
     },
 });
 </script>
 
 <template>
-    <Head title="Schede" />
+    <Head title="Sessioni" />
 
     <div class="flex h-full flex-1 flex-col gap-4 p-4">
-        <h1 class="text-xl font-semibold">Schede</h1>
+        <h1 class="text-xl font-semibold">Sessioni</h1>
 
         <p v-if="schedules.length === 0" class="text-muted-foreground">
-            Nessuna scheda ancora.
+            Nessuna sessione ancora.
         </p>
 
         <ul v-else class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

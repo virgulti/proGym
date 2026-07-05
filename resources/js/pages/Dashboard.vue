@@ -52,7 +52,7 @@ defineOptions({
             class="flex flex-col gap-1 rounded-xl border border-primary/50 bg-primary/5 p-6 transition-colors hover:border-primary"
         >
             <span class="text-sm font-medium text-primary"
-                >Prossima scheda &middot; {{ nextSchedule.workout_name }}</span
+                >Prossima sessione &middot; {{ nextSchedule.workout_name }}</span
             >
             <h2 class="text-lg font-medium">{{ nextSchedule.name }}</h2>
             <p class="text-sm text-muted-foreground">
@@ -72,8 +72,8 @@ defineOptions({
                 <Rows3 class="size-5 text-primary" /> Nessun workout attivo
             </span>
             <p class="text-sm text-muted-foreground">
-                Crea un workout e attivalo per vedere qui la prossima scheda
-                suggerita.
+                Crea un workout e attivalo per vedere qui la prossima
+                sessione suggerita.
             </p>
         </Link>
 
@@ -103,13 +103,13 @@ defineOptions({
                 class="flex flex-col gap-2 rounded-xl border border-sidebar-border/70 p-6 transition-colors hover:border-sidebar-border dark:border-sidebar-border"
             >
                 <ListChecks class="size-8 text-primary" />
-                <h2 class="text-lg font-medium">Schede</h2>
+                <h2 class="text-lg font-medium">Sessioni</h2>
                 <p class="text-sm text-muted-foreground">
-                    Vai all'elenco delle schede palestra e inizia un
+                    Vai all'elenco delle sessioni palestra e inizia un
                     allenamento.
                 </p>
                 <Button as-child class="mt-2 w-fit">
-                    <span>Vai alle schede</span>
+                    <span>Vai alle sessioni</span>
                 </Button>
             </Link>
 
