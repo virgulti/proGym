@@ -17,6 +17,7 @@ test('a user can attach a catalog exercise to their schedule with pivot config',
         'rest_seconds' => 90,
         'has_final_set' => true,
         'final_set_drop_percent' => 30,
+        'weight_mode' => 'total',
     ])->assertRedirect();
 
     $pivot = $schedule->exercises()->first()->pivot;
@@ -68,6 +69,7 @@ test('a user can update the pivot configuration of an attached exercise', functi
         'reps' => 6,
         'rest_seconds' => 120,
         'final_set_drop_percent' => 30,
+        'weight_mode' => 'one_side',
     ])->assertRedirect();
 
     $pivot = $schedule->exercises()->first()->pivot;

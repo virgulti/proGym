@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property bool $has_final_set
  * @property int $final_set_drop_percent
  * @property int|null $superset_group
+ * @property string $weight_mode
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -35,6 +36,7 @@ use Illuminate\Support\Carbon;
     'has_final_set',
     'final_set_drop_percent',
     'superset_group',
+    'weight_mode',
 ])]
 class ScheduleExercise extends Pivot
 {

@@ -31,6 +31,7 @@ interface ScheduleExercise {
     has_final_set: boolean;
     final_set_drop_percent: number;
     superset_group: number | null;
+    weight_mode: 'total' | 'one_side';
     previous: PreviousData;
     today_note: string | null;
 }

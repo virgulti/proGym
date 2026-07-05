@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import WorkoutLogController from '@/actions/App/Http/Controllers/WorkoutLogController';
 import WorkoutNoteController from '@/actions/App/Http/Controllers/WorkoutNoteController';
 import RestTimerBadge from '@/components/RestTimerBadge.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 // Deliberately not using the shadcn Input component here: weight fields
@@ -37,6 +38,7 @@ interface ScheduleExercise {
     rest_seconds: number;
     has_final_set: boolean;
     final_set_drop_percent: number;
+    weight_mode: 'total' | 'one_side';
     previous: PreviousData;
     today_note: string | null;
 }
@@ -181,6 +183,13 @@ function save() {
             <div class="flex items-center gap-2">
                 <h2 class="text-lg font-medium">{{ exercise.name }}</h2>
                 <RestTimerBadge :seconds="exercise.rest_seconds" />
+                <Badge variant="outline" class="text-xs">
+                    {{
+                        exercise.weight_mode === 'total'
+                            ? 'Peso totale'
+                            : 'Peso per lato'
+                    }}
+                </Badge>
                 <button
                     type="button"
                     class="text-card-foreground/70 hover:text-card-foreground"

@@ -33,6 +33,7 @@ class UpdateScheduleExerciseRequest extends FormRequest
             'has_final_set' => ['boolean'],
             'final_set_drop_percent' => ['required', 'integer', 'between:0,100'],
             'superset_group' => ['nullable', 'integer', 'min:1'],
+            'weight_mode' => ['required', 'in:total,one_side'],
         ];
     }
 }

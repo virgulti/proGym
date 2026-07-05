@@ -94,6 +94,7 @@ class ScheduleController extends Controller
             'has_final_set' => $exercise->pivot->has_final_set,
             'final_set_drop_percent' => $exercise->pivot->final_set_drop_percent,
             'superset_group' => $exercise->pivot->superset_group,
+            'weight_mode' => $exercise->pivot->weight_mode,
             'previous' => $resolver?->resolve($schedule, $exercise, $exercise->pivot->final_set_drop_percent),
             'today_note' => $todayNotes?->get($exercise->id),
         ]);

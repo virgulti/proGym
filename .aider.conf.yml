@@ -1,5 +1,5 @@
 model: openai/qwen/qwen3-coder-30b
 auto-commits: false
-pretty: true
-map-tokens: 2048
+pretty: false
+map-tokens: 0
 weak-model: openai/qwen/qwen3-coder-30b

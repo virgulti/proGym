@@ -20,6 +20,7 @@ interface ScheduleExercise {
     has_final_set: boolean;
     final_set_drop_percent: number;
     superset_group: number | null;
+    weight_mode: 'total' | 'one_side';
 }
 
 const props = defineProps<{
@@ -112,6 +113,7 @@ function updatePivot(
             has_final_set: exercise.has_final_set,
             final_set_drop_percent: exercise.final_set_drop_percent,
             superset_group: exercise.superset_group,
+            weight_mode: exercise.weight_mode,
             ...overrides,
         },
         { preserveScroll: true },
@@ -324,6 +326,7 @@ function onDrop(target: ScheduleExercise) {
                     "
                     class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3"
                     v-slot="{ errors, processing }"
+                    @success="editingId = null"
                 >
                     <input type="hidden" name="order" :value="exercise.order" />
                     <input
@@ -396,11 +399,32 @@ function onDrop(target: ScheduleExercise) {
                         <InputError :message="errors.final_set_drop_percent" />
                     </div>
 
+                    <div class="grid gap-1">
+                        <Label :for="`weight-mode-${exercise.id}`"
+                            >Modalita' peso</Label
+                        >
+                        <select
+                            :id="`weight-mode-${exercise.id}`"
+                            name="weight_mode"
+                            class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                        >
+                            <option
+                                value="total"
+                                :selected="exercise.weight_mode === 'total'"
+                            >
+                                Totale
+                            </option>
+                            <option
+                                value="one_side"
+                                :selected="exercise.weight_mode === 'one_side'"
+                            >
+                                Per lato
+                            </option>
+                        </select>
+                    </div>
+
                     <div class="col-span-full flex gap-2">
-                        <Button
-                            variant="success"
-                            :disabled="processing"
-                            @click="editingId = null"
+                        <Button variant="success" :disabled="processing"
                             >Salva</Button
                         >
                         <Button
@@ -521,6 +545,18 @@ function onDrop(target: ScheduleExercise) {
                         type="number"
                         min="1"
                     />
+                </div>
+
+                <div class="grid gap-1">
+                    <Label for="new-weight-mode">Modalita' peso</Label>
+                    <select
+                        id="new-weight-mode"
+                        name="weight_mode"
+                        class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                    >
+                        <option value="total">Totale</option>
+                        <option value="one_side">Per lato</option>
+                    </select>
                 </div>
 
                 <div class="col-span-full">

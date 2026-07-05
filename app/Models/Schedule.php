@@ -46,6 +46,7 @@ class Schedule extends Model
                 'has_final_set',
                 'final_set_drop_percent',
                 'superset_group',
+                'weight_mode',
             ])
             ->withTimestamps()
             ->orderByPivot('order');
