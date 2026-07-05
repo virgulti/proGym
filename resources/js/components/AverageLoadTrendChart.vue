@@ -8,14 +8,14 @@ ChartJS.register(...registerables);
 
 const props = defineProps<{
     labels: string[];
-    volumes: number[];
+    averages: number[];
 }>();
 
 const chartData = computed(() => ({
     labels: props.labels,
     datasets: [
         {
-            data: props.volumes,
+            data: props.averages,
             borderColor: 'hsl(24 90% 54%)',
             backgroundColor: 'hsl(24 90% 54% / 0.15)',
             fill: true,
@@ -33,7 +33,7 @@ const chartOptions = {
         legend: { display: false },
         tooltip: {
             callbacks: {
-                label: (item: TooltipItem<'line'>) => `${item.parsed.y} kg`,
+                label: (item: TooltipItem<'line'>) => `${item.parsed.y} kg/serie`,
             },
         },
     },

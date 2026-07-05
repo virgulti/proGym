@@ -2,8 +2,8 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { Dumbbell, ListChecks, Rows3 } from '@lucide/vue';
 import AttendanceChart from '@/components/AttendanceChart.vue';
+import AverageLoadTrendChart from '@/components/AverageLoadTrendChart.vue';
 import { Button } from '@/components/ui/button';
-import VolumeTrendChart from '@/components/VolumeTrendChart.vue';
 import { dashboard } from '@/routes';
 import exerciseRoutes from '@/routes/exercises';
 import scheduleRoutes from '@/routes/schedules';
@@ -22,9 +22,9 @@ defineProps<{
         labels: string[];
         counts: number[];
     };
-    volume: {
+    averageLoad: {
         labels: string[];
-        volumes: number[];
+        averages: number[];
     };
 }>();
 
@@ -89,11 +89,11 @@ defineOptions({
 
         <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
             <h2 class="mb-2 text-sm font-medium text-muted-foreground">
-                Trend progresso (kg sollevati per settimana)
+                Trend progresso (kg medi per serie, per settimana)
             </h2>
-            <VolumeTrendChart
-                :labels="volume.labels"
-                :volumes="volume.volumes"
+            <AverageLoadTrendChart
+                :labels="averageLoad.labels"
+                :averages="averageLoad.averages"
             />
         </div>
 
