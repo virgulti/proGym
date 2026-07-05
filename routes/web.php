@@ -9,9 +9,12 @@ use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\WorkoutLogController;
 use App\Http\Controllers\WorkoutNoteController;
 use App\Http\Controllers\WorkoutScheduleController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', fn (Request $request) => $request->user()
+    ? redirect()->route('dashboard')
+    : redirect()->route('login'))->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
