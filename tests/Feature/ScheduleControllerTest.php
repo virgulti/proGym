@@ -3,6 +3,7 @@
 use App\Models\Exercise;
 use App\Models\Schedule;
 use App\Models\User;
+use App\Models\Workout;
 use App\Models\WorkoutLog;
 
 test('schedules are ordered from never performed to most recently performed', function () {
@@ -64,4 +65,44 @@ test('showing a schedule returns its exercises ordered with pivot data', functio
         ->where('exercises.0.sets', 4)
         ->where('exercises.1.name', 'Second')
     );
+});
+
+test('a user can create a schedule without a workout', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post('/schedules', [
+        'name' => 'C',
+        'description' => 'Petto, tricipiti',
+    ])->assertRedirect('/schedules');
+
+    $schedule = Schedule::where('user_id', $user->id)->firstOrFail();
+    expect($schedule->name)->toBe('C')
+        ->and($schedule->workouts()->count())->toBe(0);
+});
+
+test('creating a schedule with a workout_id attaches it as the last schedule in that workout', function () {
+    $user = User::factory()->create();
+    $workout = Workout::factory()->for($user)->create();
+    $existing = Schedule::factory()->for($user)->create();
+    $workout->schedules()->attach($existing, ['order' => 1]);
+
+    $this->actingAs($user)->post('/schedules', [
+        'name' => 'D',
+        'workout_id' => $workout->id,
+    ])->assertRedirect('/workouts');
+
+    $schedule = Schedule::where('user_id', $user->id)->where('name', 'D')->firstOrFail();
+    $pivot = $workout->schedules()->find($schedule->id)->pivot;
+    expect($pivot->order)->toBe(2);
+});
+
+test('a user cannot attach a new schedule to another user\'s workout', function () {
+    $owner = User::factory()->create();
+    $intruder = User::factory()->create();
+    $workout = Workout::factory()->for($owner)->create();
+
+    $this->actingAs($intruder)->post('/schedules', [
+        'name' => 'E',
+        'workout_id' => $workout->id,
+    ])->assertInvalid(['workout_id']);
 });

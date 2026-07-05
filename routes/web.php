@@ -21,7 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Additional resource actions (show/create/store/edit/update/destroy) are
 // registered incrementally as their controller methods are implemented.
 Route::middleware(['auth'])->group(function () {
-    Route::resource('schedules', ScheduleController::class)->only(['index', 'show', 'edit']);
+    Route::resource('schedules', ScheduleController::class)->only(['index', 'create', 'store', 'show', 'edit']);
     Route::resource('exercises', ExerciseController::class)->except(['show']);
 
     Route::get('trending', [ExerciseTrendController::class, 'index'])->name('trending.index');

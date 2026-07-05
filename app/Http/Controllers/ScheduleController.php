@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreScheduleRequest;
 use App\Models\Exercise;
 use App\Models\Schedule;
+use App\Models\Workout;
 use App\Models\WorkoutNote;
 use App\Services\NextScheduleResolver;
 use App\Services\PreviousSetWeightResolver;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -54,6 +57,39 @@ class ScheduleController extends Controller
             'schedule' => $schedule->only(['id', 'name', 'description', 'notes']),
             'exercises' => $this->presentScheduleExercises($schedule, $resolver, $todayNotes),
         ]);
+    }
+
+    /**
+     * Show the form for creating a new schedule, optionally pre-associated
+     * with a workout (so it's attached to it once saved).
+     */
+    public function create(Request $request): Response
+    {
+        return Inertia::render('schedules/Create', [
+            'workoutId' => $request->integer('workout') ?: null,
+        ]);
+    }
+
+    /**
+     * Store a newly created schedule, attaching it to the given workout
+     * (as the last one in its order) when one was provided.
+     */
+    public function store(StoreScheduleRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $workoutId = $data['workout_id'] ?? null;
+        unset($data['workout_id']);
+
+        $schedule = $request->user()->schedules()->create($data);
+
+        if ($workoutId === null) {
+            return to_route('schedules.index');
+        }
+
+        $workout = Workout::findOrFail($workoutId);
+        $workout->schedules()->attach($schedule->id, ['order' => $workout->schedules()->count() + 1]);
+
+        return to_route('workouts.index');
     }
 
     /**

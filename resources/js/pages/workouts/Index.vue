@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router } from '@inertiajs/vue3';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import WorkoutController from '@/actions/App/Http/Controllers/WorkoutController';
 import WorkoutScheduleController from '@/actions/App/Http/Controllers/WorkoutScheduleController';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes';
+import scheduleRoutes from '@/routes/schedules';
 import workoutRoutes from '@/routes/workouts';
 
 interface WorkoutSchedule {
@@ -161,6 +162,11 @@ function removeWorkout(workout: Workout) {
                                 @click="move(workout, schedule, 1)"
                                 >▼</Button
                             >
+                            <Button size="sm" variant="secondary" as-child>
+                                <Link :href="scheduleRoutes.edit(schedule.id)"
+                                    >Modifica</Link
+                                >
+                            </Button>
                             <Button
                                 size="sm"
                                 variant="destructive"
@@ -201,6 +207,13 @@ function removeWorkout(workout: Workout) {
                         >Aggiungi</Button
                     >
                 </div>
+
+                <Button size="sm" variant="secondary" as-child class="mt-2 w-fit">
+                    <Link
+                        :href="scheduleRoutes.create({ query: { workout: workout.id } })"
+                        >Nuova sessione</Link
+                    >
+                </Button>
             </div>
 
             <p v-if="workouts.length === 0" class="text-muted-foreground">
