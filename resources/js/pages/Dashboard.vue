@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Dumbbell, ListChecks } from '@lucide/vue';
+import { Dumbbell, ListChecks, Rows3 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import exerciseRoutes from '@/routes/exercises';
 import scheduleRoutes from '@/routes/schedules';
+import workoutRoutes from '@/routes/workouts';
+
+interface NextSchedule {
+    id: number;
+    name: string;
+    workout_name: string;
+    last_performed_label: string;
+}
+
+defineProps<{
+    nextSchedule: NextSchedule | null;
+}>();
 
 defineOptions({
     layout: {
@@ -23,6 +35,37 @@ defineOptions({
 
     <div class="flex h-full flex-1 flex-col gap-6 p-4">
         <h1 class="text-xl font-semibold">Bentornato</h1>
+
+        <Link
+            v-if="nextSchedule"
+            :href="scheduleRoutes.show(nextSchedule.id)"
+            class="flex flex-col gap-1 rounded-xl border border-primary/50 bg-primary/5 p-6 transition-colors hover:border-primary"
+        >
+            <span class="text-sm font-medium text-primary"
+                >Prossima scheda &middot; {{ nextSchedule.workout_name }}</span
+            >
+            <h2 class="text-lg font-medium">{{ nextSchedule.name }}</h2>
+            <p class="text-sm text-muted-foreground">
+                Ultima volta: {{ nextSchedule.last_performed_label }}
+            </p>
+            <Button as-child class="mt-2 w-fit">
+                <span>Inizia allenamento</span>
+            </Button>
+        </Link>
+
+        <Link
+            v-else
+            :href="workoutRoutes.index()"
+            class="flex flex-col gap-1 rounded-xl border border-dashed border-sidebar-border/70 p-6 transition-colors hover:border-sidebar-border dark:border-sidebar-border"
+        >
+            <span class="flex items-center gap-2 text-lg font-medium">
+                <Rows3 class="size-5 text-primary" /> Nessun workout attivo
+            </span>
+            <p class="text-sm text-muted-foreground">
+                Crea un workout e attivalo per vedere qui la prossima scheda
+                suggerita.
+            </p>
+        </Link>
 
         <div class="grid gap-4 md:grid-cols-2">
             <Link

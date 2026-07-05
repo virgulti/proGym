@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Exercise;
 use App\Models\Schedule;
+use App\Services\NextScheduleResolver;
 use App\Services\PreviousSetWeightResolver;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -29,7 +29,7 @@ class ScheduleController extends Controller
                 'id' => $schedule->id,
                 'name' => $schedule->name,
                 'description' => $schedule->description,
-                'last_performed_label' => $this->lastPerformedLabel($schedule->last_performed_at),
+                'last_performed_label' => NextScheduleResolver::lastPerformedLabel($schedule->last_performed_at),
             ]);
 
         return Inertia::render('schedules/Index', [
@@ -89,20 +89,5 @@ class ScheduleController extends Controller
             'superset_group' => $exercise->pivot->superset_group,
             'previous' => $resolver?->resolve($schedule, $exercise, $exercise->pivot->final_set_drop_percent),
         ]);
-    }
-
-    private function lastPerformedLabel(?string $lastPerformedAt): string
-    {
-        if ($lastPerformedAt === null) {
-            return 'Mai eseguita';
-        }
-
-        $days = (int) Carbon::parse($lastPerformedAt)->startOfDay()->diffInDays(now()->startOfDay());
-
-        return match (true) {
-            $days === 0 => 'Oggi',
-            $days === 1 => '1 giorno fa',
-            default => "{$days} giorni fa",
-        };
     }
 }
